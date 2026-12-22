@@ -1,0 +1,13 @@
+{
+  "name": "rhinopass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A password generator for IT and helpdesk technicians.",
+  "scripts": {
+    "start": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

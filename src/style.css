@@ -1,0 +1,938 @@
+:root {
+  color-scheme: dark;
+  --gray: #b4b4b4; /* The rhino's body */
+  --yellow: #ffe45c; /* The rhino's horn */
+  --pink: #ff9c8a; /* The rhino's ear */
+  --card: #131314;
+  --raised: #232326;
+  --line: #2c2c2f;
+  --border: #47474b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  /* Zoom scales 100vh too, so divide it back to the window's height */
+  min-height: calc(100vh / var(--zoom, 1));
+  margin: 0;
+  padding: 12px 24px;
+  background-color: black;
+  color: white;
+  font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+  cursor: default;
+  user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Title */
+header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0;
+  color: var(--gray);
+  font:
+    900 32px/1.2 "Arial Black",
+    "Franklin Gothic Heavy",
+    Impact,
+    Arial,
+    sans-serif;
+}
+
+header img {
+  height: 50px;
+}
+
+/* The two generators */
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+  gap: 28px;
+}
+
+main,
+.screen {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.card {
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--card);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--yellow);
+}
+
+#secureCard .icon {
+  background-color: var(--pink);
+}
+
+.icon svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: black;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h2 {
+  flex: 1;
+  margin: 0;
+  font:
+    700 20px/1.2 "Segoe UI Variable Display",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+
+.description {
+  margin: 6px 0 12px;
+  color: var(--gray);
+}
+
+.passwordBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: black;
+}
+
+.password {
+  display: block;
+  text-align: center;
+  font:
+    24px/1.25 Consolas,
+    monospace;
+  word-break: break-all;
+  user-select: text;
+  cursor: text;
+}
+
+/* Passwords can be typed in */
+.editable {
+  min-height: 1.25em;
+  outline: none;
+  caret-color: white;
+}
+
+.editable:focus-visible {
+  outline: none;
+}
+
+.passwordBox:has(.editable:focus) {
+  box-shadow: inset 0 0 0 1px #5a5a60;
+}
+
+.password.long {
+  font-size: 19px;
+}
+
+.password.veryLong {
+  font-size: 15px;
+}
+
+.password .number {
+  color: var(--yellow);
+}
+
+.password .symbol {
+  color: var(--pink);
+}
+
+/* Several passwords at once */
+.password.list {
+  display: block;
+  margin: -2px -4px -2px 2px;
+  font-size: 17px;
+}
+
+.passwordRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.passwordRow + .passwordRow {
+  border-top: 1px solid var(--line);
+}
+
+.passwordRow > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.passwordRow .copied {
+  border-color: #5be37d;
+  color: #5be37d;
+}
+
+.passwordRow .smallButton {
+  user-select: none;
+  flex: none;
+  min-height: 26px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.phonetic {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  user-select: text;
+}
+
+/* Each spoken word keeps together, and the colors take turns so they're easy to tell apart */
+.phonetic span {
+  white-space: nowrap;
+}
+
+.phonetic .color0 {
+  color: var(--yellow);
+}
+
+.phonetic .color1 {
+  color: white;
+}
+
+.phonetic .color2 {
+  color: var(--pink);
+}
+
+.phonetic .separator {
+  margin: 0 3px;
+  color: #77777c;
+  font-weight: 400;
+  white-space: normal;
+}
+
+/* Edit, Previous and Large view, under each password */
+.boxTools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 6px;
+  margin: 0 -6px -4px;
+}
+
+.toolButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: #9a9aa0;
+  font-size: 12px;
+}
+
+.toolButton:hover {
+  background-color: var(--raised);
+  color: white;
+}
+
+.toolButton svg,
+.iconOnly svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.passwordRow .iconOnly {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  padding: 0;
+}
+
+/* Large view */
+#largeView .cardHeader {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#largeView .cardHeader > div {
+  flex: 1 1 220px;
+}
+
+.largeCharacters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  padding: 0;
+  list-style: none;
+  font-size: 56px;
+}
+
+.largeCharacters.medium {
+  font-size: 42px;
+}
+
+.largeCharacters.small {
+  font-size: 30px;
+}
+
+.largeCharacters li {
+  box-sizing: border-box;
+  width: var(--tile, auto);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 1.3em;
+  padding: 6px 8px 4px;
+  border-radius: 10px;
+  background-color: black;
+}
+
+.largeCharacter {
+  font:
+    1em/1.15 Consolas,
+    monospace;
+}
+
+.largeCharacter.number {
+  color: var(--yellow);
+}
+
+.largeCharacter.symbol {
+  color: var(--pink);
+}
+
+.largeCharacter.space {
+  color: #6f6f74;
+}
+
+.largeNumber {
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.largeWord {
+  max-width: 72px;
+  color: var(--gray);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.password.message {
+  color: var(--gray);
+  font: inherit;
+  user-select: none;
+  cursor: default;
+}
+
+/* Buttons */
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--raised);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+button:hover {
+  background-color: #323236;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.copyButton {
+  border-color: var(--yellow);
+  background-color: var(--yellow);
+  color: black;
+}
+
+.copyButton:hover {
+  background-color: #fff0a0;
+}
+
+.copyButton.copied {
+  border-color: #5be37d;
+  background-color: #5be37d;
+}
+
+.smallButton {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Options */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 38px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+}
+
+.options > .row:first-child {
+  border-top: 0;
+}
+
+.row.off {
+  opacity: 0.35;
+}
+
+.sliderRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+}
+
+.sliderValue {
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Room for "1 (Very weak)", so the slider doesn't jump while dragging */
+#lengthValue {
+  min-width: 96px;
+}
+
+.switchRow {
+  cursor: pointer;
+}
+
+.hint {
+  margin-left: 4px;
+  color: var(--gray);
+  font-family: Consolas, monospace;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--yellow);
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background-color: var(--border);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: white;
+  transition: transform 0.12s;
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--yellow);
+}
+
+input[type="checkbox"]:checked::before {
+  background-color: black;
+  transform: translateX(18px);
+}
+
+/* Rows of buttons where one is picked, such as Off / One / All */
+.segmented {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: var(--raised);
+}
+
+.segmented input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label {
+  min-width: 34px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segmented label:hover {
+  color: white;
+}
+
+.segmented input:checked + label {
+  background-color: var(--yellow);
+  color: black;
+}
+
+.segmented input:focus-visible + label {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+
+select,
+input[type="text"] {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--raised);
+  color: white;
+  font: inherit;
+}
+
+select {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+input[type="text"] {
+  min-width: 0;
+  user-select: text;
+}
+
+.symbolsRow input {
+  flex: 1;
+  font-family: Consolas, monospace;
+}
+
+/* More options */
+details {
+  border-top: 1px solid var(--line);
+}
+
+summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 38px;
+  color: var(--gray);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 4px 0;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+  transition: transform 0.12s;
+}
+
+details[open] summary::after {
+  margin-bottom: -4px;
+  transform: rotate(225deg);
+}
+
+summary:hover {
+  color: white;
+}
+
+/* Word editor */
+.screen .cardHeader {
+  align-items: flex-start;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.tabs button[aria-pressed="true"] {
+  border-color: white;
+  background-color: white;
+  color: black;
+}
+
+.count {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+
+.tabs .edited::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background-color: var(--pink);
+  vertical-align: middle;
+}
+
+.editorTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editorTools input {
+  flex: 1 1 240px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.wordMessage {
+  min-height: 21px;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+  color: var(--gray);
+}
+
+.wordList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wordList li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--raised);
+}
+
+.wordList button {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--gray);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.wordList button:hover {
+  background-color: #3a3a3f;
+  color: white;
+}
+
+:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* Settings */
+.settingsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 8px 32px;
+  margin-top: 6px;
+}
+
+h3 {
+  margin: 14px 0 6px;
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.group h3:first-child {
+  margin-top: 0;
+}
+
+.note {
+  display: block;
+  color: var(--gray);
+  font-size: 13px;
+}
+
+.shortcuts {
+  margin: 0;
+}
+
+.shortcuts div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  border-top: 1px solid var(--line);
+}
+
+.shortcuts dt {
+  flex: none;
+  width: 92px;
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background-color: var(--raised);
+  font: 600 12px/1.4 "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+
+.folderRow {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.path {
+  flex: 1;
+  overflow: hidden;
+  color: var(--gray);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zoomControl {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.zoomControl .smallButton {
+  min-width: 34px;
+  padding: 0 10px;
+}
+
+#zoomValue {
+  min-width: 46px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* "Are you sure?" boxes */
+.confirmBox {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px 10px;
+  margin: 8px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--pink);
+  border-radius: 10px;
+  background-color: #2b1915;
+}
+
+.confirmBox svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.confirmBox p {
+  margin: 0;
+}
+
+.confirmButtons {
+  display: flex;
+  grid-column: 2;
+  gap: 8px;
+}
+
+.confirmButtons button {
+  min-width: 76px;
+  min-height: 34px;
+}
+
+.dangerButton {
+  border-color: var(--pink);
+  background-color: var(--pink);
+  color: black;
+}
+
+.dangerButton:hover {
+  background-color: #ffbcae;
+}
+
+/* The Settings button at the bottom */
+.settingsButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  border-color: var(--line);
+  border-radius: 14px;
+  background-color: var(--card);
+  font-size: 16px;
+}
+
+.settingsButton:hover {
+  background-color: var(--raised);
+}
+
+.settingsButton svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.settingsButton[aria-expanded="true"] {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+/* Messages for screen readers, such as "Copied" */
+.spokenOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+footer {
+  color: #8f8f94;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Narrow windows: less padding and a smaller title */
+@media (max-width: 520px) {
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  header img {
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

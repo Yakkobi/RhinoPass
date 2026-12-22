@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RhinoPass</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>RhinoPass</h1>
+      <img src="Assets/Rhino.png" alt="" />
+    </header>
+
+    <main id="generators">
+      <section class="card" id="temporaryCard" aria-labelledby="temporaryTitle">
+        <div class="cardHeader">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+              <path d="M8 10.5h8" />
+            </svg>
+          </div>
+          <h2 id="temporaryTitle">Temporary password</h2>
+          <button type="button" id="editWords" class="smallButton" title="Ctrl+E">
+            Edit Word List
+          </button>
+        </div>
+        <p class="description">
+          Easy to read out loud. Use it once, then have it changed.
+        </p>
+
+        <div class="passwordBox">
+          <output id="temporaryPassword" class="password" data-label="Temporary password"></output>
+          <p id="temporaryPhonetic" class="phonetic" hidden></p>
+          <div class="boxTools">
+            <button type="button" class="toolButton editTool" title="You can also just click the password">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m14 6 4 4" /></svg>
+              Edit
+            </button>
+            <button type="button" class="toolButton previousTool" title="Bring back the password before this one (Ctrl+Z)" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
+              Previous
+            </button>
+            <button type="button" class="toolButton largeTool" title="Show it big, with every character numbered">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+              Large view
+            </button>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="button" id="copyTemporary" class="copyButton" title="Ctrl+1">
+            Copy
+          </button>
+          <button type="button" id="newTemporary" title="Ctrl+N">New password</button>
+        </div>
+
+        <div class="options">
+          <div class="row optionRow">
+            <span id="wordCountLabel">Words</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="wordCountLabel">
+              <input type="radio" name="wordCount" id="wordCount1" value="1" /><label for="wordCount1">1</label>
+              <input type="radio" name="wordCount" id="wordCount2" value="2" checked /><label for="wordCount2">2</label>
+              <input type="radio" name="wordCount" id="wordCount3" value="3" /><label for="wordCount3">3</label>
+              <input type="radio" name="wordCount" id="wordCount4" value="4" /><label for="wordCount4">4</label>
+              <input type="radio" name="wordCount" id="wordCount5" value="5" /><label for="wordCount5">5</label>
+            </div>
+          </div>
+          <div class="row optionRow">
+            <label for="capitals">Capital letters</label>
+            <select id="capitals">
+              <option value="each">Each word</option>
+              <option value="first">First word only</option>
+              <option value="none">None</option>
+              <option value="all">All letters</option>
+            </select>
+          </div>
+          <div class="row sliderRow">
+            <label for="numbersSlider">Numbers at the end</label>
+            <input type="range" id="numbersSlider" min="0" max="12" value="2" />
+            <span id="numbersValue" class="sliderValue">2</span>
+          </div>
+          <label class="row switchRow">
+            Use the current year instead
+            <input type="checkbox" role="switch" id="includeYear" />
+          </label>
+          <div class="row optionRow">
+            <span id="swapALabel">Swap A for <b>@</b></span>
+            <div class="segmented" role="radiogroup" aria-labelledby="swapALabel">
+              <input type="radio" name="swapA" id="swapAOff" value="off" checked /><label for="swapAOff">Off</label>
+              <input type="radio" name="swapA" id="swapAOne" value="one" /><label for="swapAOne">One</label>
+              <input type="radio" name="swapA" id="swapAAll" value="all" /><label for="swapAAll">All</label>
+            </div>
+          </div>
+          <div class="row optionRow">
+            <span id="swapSLabel">Swap S for <b>$</b></span>
+            <div class="segmented" role="radiogroup" aria-labelledby="swapSLabel">
+              <input type="radio" name="swapS" id="swapSOff" value="off" checked /><label for="swapSOff">Off</label>
+              <input type="radio" name="swapS" id="swapSOne" value="one" /><label for="swapSOne">One</label>
+              <input type="radio" name="swapS" id="swapSAll" value="all" /><label for="swapSAll">All</label>
+            </div>
+          </div>
+          <label class="row switchRow">
+            Phonetic spelling assistance
+            <input type="checkbox" role="switch" id="temporaryPhoneticOption" class="phoneticOption" />
+          </label>
+
+          <details id="temporaryMore">
+            <summary>More options</summary>
+            <div class="row optionRow">
+              <span id="temporaryCountLabel">Passwords at once</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="temporaryCountLabel">
+                <input type="radio" name="temporaryCount" id="temporaryCount1" value="1" checked /><label for="temporaryCount1">1</label>
+                <input type="radio" name="temporaryCount" id="temporaryCount5" value="5" /><label for="temporaryCount5">5</label>
+                <input type="radio" name="temporaryCount" id="temporaryCount10" value="10" /><label for="temporaryCount10">10</label>
+              </div>
+            </div>
+            <div class="row optionRow">
+              <span id="separatorLabel">Between words</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="separatorLabel">
+                <input type="radio" name="separator" id="separatorNone" value="" checked /><label for="separatorNone">None</label>
+                <input type="radio" name="separator" id="separatorDash" value="-" /><label for="separatorDash">-</label>
+                <input type="radio" name="separator" id="separatorDot" value="." /><label for="separatorDot">.</label>
+                <input type="radio" name="separator" id="separatorUnderscore" value="_" /><label for="separatorUnderscore">_</label>
+              </div>
+            </div>
+            <div class="row optionRow">
+              <span id="endSymbolLabel">Symbol at the end</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="endSymbolLabel">
+                <input type="radio" name="endSymbol" id="endSymbolNone" value="" checked /><label for="endSymbolNone">None</label>
+                <input type="radio" name="endSymbol" id="endSymbolExclamation" value="!" /><label for="endSymbolExclamation">!</label>
+                <input type="radio" name="endSymbol" id="endSymbolHash" value="#" /><label for="endSymbolHash">#</label>
+                <input type="radio" name="endSymbol" id="endSymbolQuestion" value="?" /><label for="endSymbolQuestion">?</label>
+                <input type="radio" name="endSymbol" id="endSymbolAny" value="any" /><label for="endSymbolAny">Any</label>
+              </div>
+            </div>
+            <div class="row optionRow">
+              <span id="swapILabel">Swap I for <b>!</b></span>
+              <div class="segmented" role="radiogroup" aria-labelledby="swapILabel">
+                <input type="radio" name="swapI" id="swapIOff" value="off" checked /><label for="swapIOff">Off</label>
+                <input type="radio" name="swapI" id="swapIOne" value="one" /><label for="swapIOne">One</label>
+                <input type="radio" name="swapI" id="swapIAll" value="all" /><label for="swapIAll">All</label>
+              </div>
+            </div>
+            <div class="row optionRow">
+              <span id="swapOLabel">Swap O for <b>0</b> (zero)</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="swapOLabel">
+                <input type="radio" name="swapO" id="swapOOff" value="off" checked /><label for="swapOOff">Off</label>
+                <input type="radio" name="swapO" id="swapOOne" value="one" /><label for="swapOOne">One</label>
+                <input type="radio" name="swapO" id="swapOAll" value="all" /><label for="swapOAll">All</label>
+              </div>
+            </div>
+            <div class="row optionRow">
+              <span id="swapELabel">Swap E for <b>3</b></span>
+              <div class="segmented" role="radiogroup" aria-labelledby="swapELabel">
+                <input type="radio" name="swapE" id="swapEOff" value="off" checked /><label for="swapEOff">Off</label>
+                <input type="radio" name="swapE" id="swapEOne" value="one" /><label for="swapEOne">One</label>
+                <input type="radio" name="swapE" id="swapEAll" value="all" /><label for="swapEAll">All</label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="card" id="secureCard" aria-labelledby="secureTitle">
+        <div class="cardHeader">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4.5" y="10.5" width="15" height="10.5" rx="2" />
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+            </svg>
+          </div>
+          <h2 id="secureTitle">Secure password</h2>
+        </div>
+        <p class="description">
+          Random and hard to guess. Best for accounts you keep.
+        </p>
+
+        <div class="passwordBox">
+          <output id="securePassword" class="password" data-label="Secure password"></output>
+          <p id="securePhonetic" class="phonetic" hidden></p>
+          <div class="boxTools">
+            <button type="button" class="toolButton editTool" title="You can also just click the password">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m14 6 4 4" /></svg>
+              Edit
+            </button>
+            <button type="button" class="toolButton previousTool" title="Bring back the password before this one (Ctrl+Z)" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
+              Previous
+            </button>
+            <button type="button" class="toolButton largeTool" title="Show it big, with every character numbered">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+              Large view
+            </button>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="button" id="copySecure" class="copyButton" title="Ctrl+2">Copy</button>
+          <button type="button" id="newSecure" title="Ctrl+N">New password</button>
+        </div>
+
+        <div class="options">
+          <div class="row sliderRow">
+            <label for="lengthSlider">Length</label>
+            <input type="range" id="lengthSlider" min="1" max="64" value="12" />
+            <span id="lengthValue" class="sliderValue">12</span>
+          </div>
+          <label class="row switchRow">
+            Letters
+            <input type="checkbox" role="switch" id="lettersOption" checked />
+          </label>
+          <label class="row switchRow">
+            Numbers
+            <input type="checkbox" role="switch" id="numbersOption" checked />
+          </label>
+          <label class="row switchRow">
+            Symbols
+            <input type="checkbox" role="switch" id="symbolsOption" checked />
+          </label>
+          <label class="row switchRow">
+            Phonetic spelling assistance
+            <input type="checkbox" role="switch" id="securePhoneticOption" class="phoneticOption" />
+          </label>
+
+          <details id="secureMore">
+            <summary>More options</summary>
+            <div class="row optionRow">
+              <span id="secureCountLabel">Passwords at once</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="secureCountLabel">
+                <input type="radio" name="secureCount" id="secureCount1" value="1" checked /><label for="secureCount1">1</label>
+                <input type="radio" name="secureCount" id="secureCount5" value="5" /><label for="secureCount5">5</label>
+                <input type="radio" name="secureCount" id="secureCount10" value="10" /><label for="secureCount10">10</label>
+              </div>
+            </div>
+            <div class="row optionRow">
+              <label for="letterCase">Letter case</label>
+              <select id="letterCase">
+                <option value="both">Capital and small</option>
+                <option value="capitals">Capitals only</option>
+                <option value="small">Small only</option>
+              </select>
+            </div>
+            <label class="row switchRow">
+              <span>Start with a letter</span>
+              <input type="checkbox" role="switch" id="startWithLetter" />
+            </label>
+            <label class="row switchRow">
+              <span>Skip look-alikes <span class="hint">I l 1 O 0 |</span></span>
+              <input type="checkbox" role="switch" id="avoidLookAlikes" />
+            </label>
+            <div class="row optionRow symbolsRow">
+              <label for="symbolsList">Symbols to use</label>
+              <input type="text" id="symbolsList" value="!@#$%^&amp;*()_+~`|}{[]:;?&gt;&lt;,./-=" autocomplete="off" spellcheck="false" />
+              <button type="button" id="resetSymbols" class="smallButton" aria-label="Reset symbols">Reset</button>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <section class="card screen" id="settings" aria-labelledby="settingsTitle" hidden>
+      <div class="cardHeader">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" id="closeSettings" class="copyButton">Done</button>
+      </div>
+
+      <div class="settingsGrid">
+        <div class="group">
+          <h3>Clipboard</h3>
+          <label class="row switchRow">
+            <span>Keep copied passwords out of clipboard history <span class="note">Win+V and cloud clipboard</span></span>
+            <input type="checkbox" role="switch" id="clipboardPrivacy" checked />
+          </label>
+          <div class="row optionRow">
+            <label for="clearClipboard">Clear a copied password after</label>
+            <select id="clearClipboard">
+              <option value="0">Never</option>
+              <option value="30">30 seconds</option>
+              <option value="60">1 minute</option>
+              <option value="120">2 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </div>
+
+          <h3>Size</h3>
+          <div class="row optionRow">
+            <span id="zoomLabel">Zoom <span class="note">Makes everything bigger or smaller</span></span>
+            <div class="zoomControl" role="group" aria-labelledby="zoomLabel">
+              <button type="button" id="zoomOut" class="smallButton" aria-label="Zoom out" title="Ctrl+minus">−</button>
+              <output id="zoomValue">100%</output>
+              <button type="button" id="zoomIn" class="smallButton" aria-label="Zoom in" title="Ctrl+plus">+</button>
+              <button type="button" id="zoomReset" class="smallButton" aria-label="Reset zoom" title="Ctrl+0">Reset</button>
+            </div>
+          </div>
+
+          <h3>Keyboard shortcuts</h3>
+          <dl class="shortcuts">
+            <div><dt><kbd>Ctrl</kbd> <kbd>1</kbd></dt><dd>Copy the temporary password</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>2</kbd></dt><dd>Copy the secure password</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>N</kbd></dt><dd>New passwords</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Bring back the previous passwords (when you're not typing in one)</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>E</kbd></dt><dd>Edit Word List</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Open or close Settings</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom in or out (or Ctrl and the mouse wheel)</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>0</kbd></dt><dd>Normal size</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Go back</dd></div>
+          </dl>
+        </div>
+
+        <div class="group">
+          <h3>Share word lists</h3>
+          <p class="description">
+            Export your word lists to a file, then import it on another
+            computer so your whole team uses the same words.
+          </p>
+          <div class="buttons">
+            <button type="button" id="exportWords">Export word lists</button>
+            <button type="button" id="importWords">Import word lists</button>
+          </div>
+          <p id="shareMessage" class="wordMessage" aria-live="polite"></p>
+          <div class="row optionRow">
+            <span id="importModeLabel">When importing</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="importModeLabel">
+              <input type="radio" name="importMode" id="importAdd" value="add" checked /><label for="importAdd">Add to my words</label>
+              <input type="radio" name="importMode" id="importReplace" value="replace" /><label for="importReplace">Replace them</label>
+            </div>
+          </div>
+          <div class="row folderRow">
+            <span>Export folder</span>
+            <span id="exportFolder" class="path"></span>
+            <button type="button" id="changeFolder" class="smallButton" aria-label="Change export folder">Change</button>
+            <button type="button" id="resetFolder" class="smallButton" aria-label="Reset export folder">Reset</button>
+          </div>
+          <label class="row switchRow">
+            Ask where to save every time
+            <input type="checkbox" role="switch" id="askExportLocation" checked />
+          </label>
+
+          <h3>Start over</h3>
+          <div class="row optionRow">
+            <span>Reset all settings <span class="note">Your word lists stay as they are</span></span>
+            <button type="button" id="resetSettings" class="smallButton" aria-label="Reset all settings">Reset</button>
+          </div>
+          <div class="row optionRow">
+            <span>Restore the default word lists <span class="note">All four lists go back to the original words</span></span>
+            <button type="button" id="restoreAllWords" class="smallButton" aria-label="Restore the default word lists">Restore</button>
+          </div>
+          <p id="resetMessage" class="wordMessage" aria-live="polite"></p>
+
+          <h3>About</h3>
+          <div class="row optionRow">
+            <span>RhinoPass <span id="appVersion"></span> <span class="note">Made for IT and helpdesk technicians</span></span>
+            <button type="button" id="openProjectPage" class="smallButton">GitHub page</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card screen" id="largeView" aria-labelledby="largeTitle" hidden>
+      <div class="cardHeader">
+        <div>
+          <h2 id="largeTitle">Temporary password</h2>
+          <p class="description">Every character is numbered, so you can say which one you mean.</p>
+        </div>
+        <button type="button" id="largeCopy" class="copyButton">Copy</button>
+        <button type="button" id="closeLarge">Done</button>
+      </div>
+      <ol id="largeCharacters" class="largeCharacters"></ol>
+    </section>
+
+    <section class="card screen" id="wordEditor" aria-labelledby="editorTitle" hidden>
+      <div class="cardHeader">
+        <div>
+          <h2 id="editorTitle">Edit Word List</h2>
+          <p class="description">
+            A temporary password ends with an animal or a noun. With two words,
+            a color or an adjective comes first. With three or more, it starts
+            with adjectives, then a color.
+          </p>
+        </div>
+        <button type="button" id="closeEditor" class="copyButton">Done</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" data-list="colors">Colors <span class="count"></span></button>
+        <button type="button" data-list="adjectives">Adjectives <span class="count"></span></button>
+        <button type="button" data-list="animals">Animals <span class="count"></span></button>
+        <button type="button" data-list="nouns">Nouns <span class="count"></span></button>
+      </div>
+
+      <div class="editorTools">
+        <input type="text" id="wordInput" maxlength="15" placeholder="Type a word to add it or find it" autocomplete="off" spellcheck="false" aria-label="Word" />
+        <button type="button" id="addWord">Add</button>
+        <button type="button" id="restoreWords">Restore default words</button>
+      </div>
+      <p id="wordMessage" class="wordMessage" aria-live="polite"></p>
+      <ul id="wordList" class="wordList"></ul>
+    </section>
+
+    <button type="button" id="openSettings" class="settingsButton" aria-expanded="false" aria-controls="settings" title="Ctrl+,">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19.45 10.49 L21.92 10.70 L21.92 13.30 L19.45 13.51 L18.33 16.20 L19.93 18.09 L18.09 19.93 L16.20 18.33 L13.51 19.45 L13.30 21.92 L10.70 21.92 L10.49 19.45 L7.80 18.33 L5.91 19.93 L4.07 18.09 L5.67 16.20 L4.55 13.51 L2.08 13.30 L2.08 10.70 L4.55 10.49 L5.67 7.80 L4.07 5.91 L5.91 4.07 L7.80 5.67 L10.49 4.55 L10.70 2.08 L13.30 2.08 L13.51 4.55 L16.20 5.67 L18.09 4.07 L19.93 5.91 L18.33 7.80Z" />
+        <circle cx="12" cy="12" r="3.2" />
+      </svg>
+      <span id="settingsButtonText">Settings</span>
+    </button>
+
+    <p id="announcement" class="spokenOnly" role="status"></p>
+
+    <footer>
+      RhinoPass makes passwords inside the app and never saves or sends them.
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
