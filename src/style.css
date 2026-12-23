@@ -633,17 +633,116 @@ summary:hover {
   align-items: flex-start;
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 4px 0 14px;
+#wordEditor .cardHeader > div {
+  flex: 1;
 }
 
-.tabs button[aria-pressed="true"] {
+/* What the passwords are made of, with an example */
+.wordOrder {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--raised);
+  overflow-wrap: anywhere;
+}
+
+.wordOrder .example {
+  color: var(--yellow);
+  font-weight: 600;
+}
+
+.editorColumns {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 8px 24px;
+}
+
+.editorColumns h3 {
+  margin-top: 0;
+}
+
+.sectionList {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionList li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--raised);
+}
+
+.sectionList .current {
   border-color: white;
-  background-color: white;
-  color: black;
+}
+
+.sectionList .dragging {
+  border-color: var(--yellow);
+}
+
+.grip {
+  flex: none;
+  align-self: stretch;
+  width: 26px;
+  background: radial-gradient(circle, var(--gray) 1.3px, transparent 1.6px) center / 6px 6px;
+  background-clip: content-box;
+  padding: 9px 7px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragging .grip {
+  cursor: grabbing;
+}
+
+.sectionPick {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 0;
+  background-color: transparent;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sectionPick:hover {
+  background-color: transparent;
+  text-decoration: underline;
+}
+
+.sectionOff .sectionPick {
+  color: var(--gray);
+}
+
+.sectionList .smallButton {
+  flex: none;
+  border: 0;
+  background-color: transparent;
+}
+
+.sectionList .iconOnly {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+}
+
+.sectionList .smallButton:hover {
+  background-color: #3a3a3f;
+}
+
+.sectionList input {
+  margin-left: 6px;
 }
 
 .count {
@@ -651,7 +750,8 @@ summary:hover {
   opacity: 0.6;
 }
 
-.tabs .edited::after {
+/* A dot on lists that differ from the default words */
+.sectionPick.edited::after {
   content: "";
   display: inline-block;
   width: 7px;
@@ -660,6 +760,33 @@ summary:hover {
   border-radius: 50%;
   background-color: var(--pink);
   vertical-align: middle;
+}
+
+#addSection {
+  width: 100%;
+}
+
+.sectionForm {
+  display: grid;
+  gap: 8px;
+}
+
+.sectionForm input {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.wordsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wordsHeader h3 {
+  flex: 1 1 auto;
+  margin: 0;
 }
 
 .editorTools {
@@ -913,6 +1040,12 @@ footer {
 }
 
 /* Narrow windows: less padding and a smaller title */
+@media (max-width: 760px) {
+  .editorColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 520px) {
   body {
     padding: 12px;

@@ -40,9 +40,24 @@ versions, which count as the same app.
 
 ## Can I use my own words?
 
-Yes. Open **Edit Word List** to add or remove words in any of the four lists. Words can be 2 to 15 letters, A to Z.
+Yes. Open **Edit Word List** to add or remove words, or press **Add a section** to make a list of your own. Words can
+be 2 to 15 letters, A to Z.
+
 To use the same words on every computer in your team, use **Export word lists** in Settings, then **Import word
 lists** on the other computers.
+
+## Can I choose which words come first?
+
+Yes. In **Edit Word List**, drag a section by its dots, or use its arrows. Words appear in the same order as the
+sections, and a switch turns a section off without deleting its words. For example, with only **Other** and **Colors** on,
+in that order, you get passwords like `PizzaBlue42`.
+
+- With more sections than words, the first sections share a place, so each password uses one of them.
+- With fewer sections than words, the first section is used more than once.
+- With one word, it comes from the last section.
+- **Animals** and **Nouns** share a place while they're next to each other, so a password ends with one of them.
+
+The line at the top of **Edit Word List** always shows what you'll get, with an example.
 
 ## Why doesn't a copied password show up in clipboard history (Win+V)?
 
@@ -57,7 +72,7 @@ something you copied afterwards.
 ## How do I put everything back to how it started?
 
 In Settings, under **Start over**, use **Reset all settings** for the options and **Restore the default word lists**
-for the words.
+for the words. Restoring also deletes sections you made yourself.
 
 ## Does it need the internet?
 

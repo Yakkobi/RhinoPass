@@ -344,7 +344,7 @@
             <button type="button" id="resetSettings" class="smallButton" aria-label="Reset all settings">Reset</button>
           </div>
           <div class="row optionRow">
-            <span>Restore the default word lists <span class="note">All four lists go back to the original words</span></span>
+            <span>Restore the default word lists <span class="note">The first four sections, without your own</span></span>
             <button type="button" id="restoreAllWords" class="smallButton" aria-label="Restore the default word lists">Restore</button>
           </div>
           <p id="resetMessage" class="wordMessage" aria-live="polite"></p>
@@ -375,28 +375,44 @@
         <div>
           <h2 id="editorTitle">Edit Word List</h2>
           <p class="description">
-            A temporary password ends with an animal or a noun. With two words,
-            a color or an adjective comes first. With three or more, it starts
-            with adjectives, then a color.
+            Words come from the sections that are on, in the order you put them.
           </p>
         </div>
         <button type="button" id="closeEditor" class="copyButton">Done</button>
       </div>
+      <p id="wordOrder" class="wordOrder"></p>
 
-      <div class="tabs">
-        <button type="button" data-list="colors">Colors <span class="count"></span></button>
-        <button type="button" data-list="adjectives">Adjectives <span class="count"></span></button>
-        <button type="button" data-list="animals">Animals <span class="count"></span></button>
-        <button type="button" data-list="nouns">Nouns <span class="count"></span></button>
-      </div>
+      <div class="editorColumns">
+        <div>
+          <h3 id="sectionsTitle">Sections</h3>
+          <ul id="sectionList" class="sectionList" aria-labelledby="sectionsTitle"></ul>
+          <button type="button" id="addSection">Add a section</button>
+          <form id="sectionForm" class="sectionForm" hidden>
+            <label for="sectionName" id="sectionNameLabel">Name of the new section</label>
+            <input type="text" id="sectionName" maxlength="20" placeholder="Other" autocomplete="off" spellcheck="false" />
+            <div class="buttons">
+              <button type="submit" id="saveSection" class="copyButton">Add</button>
+              <button type="button" id="cancelSection">Cancel</button>
+            </div>
+          </form>
+          <p id="sectionMessage" class="wordMessage" aria-live="polite"></p>
+        </div>
 
-      <div class="editorTools">
-        <input type="text" id="wordInput" maxlength="15" placeholder="Type a word to add it or find it" autocomplete="off" spellcheck="false" aria-label="Word" />
-        <button type="button" id="addWord">Add</button>
-        <button type="button" id="restoreWords">Restore default words</button>
+        <div>
+          <div class="wordsHeader">
+            <h3 id="wordsTitle">Words</h3>
+            <button type="button" id="renameSection" class="smallButton">Rename</button>
+            <button type="button" id="deleteSection" class="smallButton">Delete section</button>
+            <button type="button" id="restoreWords" class="smallButton">Restore default words</button>
+          </div>
+          <div class="editorTools">
+            <input type="text" id="wordInput" maxlength="15" placeholder="Type a word to add it or find it" autocomplete="off" spellcheck="false" aria-label="Word" />
+            <button type="button" id="addWord">Add</button>
+          </div>
+          <p id="wordMessage" class="wordMessage" aria-live="polite"></p>
+          <ul id="wordList" class="wordList" aria-labelledby="wordsTitle"></ul>
+        </div>
       </div>
-      <p id="wordMessage" class="wordMessage" aria-live="polite"></p>
-      <ul id="wordList" class="wordList"></ul>
     </section>
 
     <button type="button" id="openSettings" class="settingsButton" aria-expanded="false" aria-controls="settings" title="Ctrl+,">

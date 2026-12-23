@@ -1,6 +1,6 @@
 [package]
 name = "rhinopass"
-version = "1.0.0"
+version = "1.1.0"
 description = "A password generator for IT and helpdesk technicians"
 edition = "2021"
 

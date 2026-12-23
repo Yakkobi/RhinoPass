@@ -71,9 +71,22 @@ const nouns = [
    "Summit", "Ridge"
 ];
 
-//The lists above are the defaults. The user can edit their own copies in "Edit words".
-const defaultWords = { colors, adjectives, animals, nouns };
+//The lists above are the defaults. The user can edit their own copies in "Edit Word List".
+const defaultWords = { adjectives, colors, animals, nouns };
 let words = {};
+
+//The sections of the word list, in the order their words appear in a password. The user
+//can move them, turn them off and add their own. Each one's words are in words[id].
+const defaultSections = [
+  { id: "adjectives", name: "Adjectives", on: true },
+  { id: "colors", name: "Colors", on: true },
+  { id: "animals", name: "Animals", on: true },
+  { id: "nouns", name: "Nouns", on: true },
+];
+let sections = [];
+
+//How often a section is picked when it shares a place with others. The rest count as 50.
+const sectionWeights = { colors: 54, adjectives: 46, animals: 54, nouns: 46 };
 
 const capitalLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const smallLetters = capitalLetters.toLowerCase();
@@ -119,7 +132,18 @@ const generators = document.querySelector("#generators");
 const editWords = document.querySelector("#editWords");
 const wordEditor = document.querySelector("#wordEditor");
 const closeEditor = document.querySelector("#closeEditor");
-const wordTabs = document.querySelectorAll(".tabs button");
+const wordOrder = document.querySelector("#wordOrder");
+const sectionList = document.querySelector("#sectionList");
+const addSection = document.querySelector("#addSection");
+const sectionForm = document.querySelector("#sectionForm");
+const sectionNameLabel = document.querySelector("#sectionNameLabel");
+const sectionName = document.querySelector("#sectionName");
+const saveSection = document.querySelector("#saveSection");
+const cancelSection = document.querySelector("#cancelSection");
+const sectionMessage = document.querySelector("#sectionMessage");
+const wordsTitle = document.querySelector("#wordsTitle");
+const renameSection = document.querySelector("#renameSection");
+const deleteSection = document.querySelector("#deleteSection");
 const wordInput = document.querySelector("#wordInput");
 const addWord = document.querySelector("#addWord");
 const restoreWords = document.querySelector("#restoreWords");
@@ -188,18 +212,6 @@ function getChoice(name) {
   return document.querySelector(`input[name="${name}"]:checked`).value;
 }
 
-//Uses the backup list when the user has emptied the first one.
-function either(list, backupList) {
-  return list.length > 0 ? list : backupList;
-}
-
-//Picks from the first list 54% of the time, otherwise from the second.
-function pickWord(firstList, secondList) {
-  if (firstList.length === 0) return pickRandom(secondList);
-  if (secondList.length === 0) return pickRandom(firstList);
-  return pickRandom(getRandomNumber(100) < 54 ? firstList : secondList);
-}
-
 //Swaps one (picked at random) or all of a letter for a symbol, such as A for @.
 function swapLetter(password, letter, symbol, mode) {
   const matches = [...password.matchAll(new RegExp(letter, "gi"))];
@@ -209,27 +221,45 @@ function swapLetter(password, letter, symbol, mode) {
   return password.slice(0, index) + symbol + password.slice(index + 1);
 }
 
-//Picks a number of words from a list, all different when the list is long enough.
-function pickDifferent(list, count) {
-  const left = [...list];
-  const picked = [];
-  for (let i = 0; i < count; i++) {
-    if (left.length === 0) left.push(...list);
-    picked.push(left.splice(getRandomNumber(left.length), 1)[0]);
-  }
-  return picked;
+//The sections that passwords can use: turned on, with at least one word.
+function getUsableSections(fromSections = sections, fromWords = words) {
+  return fromSections.filter(({ id, on }) => on && fromWords[id].length > 0);
 }
 
-//One word is an animal or a noun. Two words put a color or an adjective first.
-//Three to five words start with adjectives, then a color.
+//Decides which sections each word of a password can come from, in order.
+//Animals and Nouns next to each other share a place, so a password ends with one of them.
+//With more places than words, the first ones are joined. With fewer, the first one repeats.
+//One word comes from the last place.
+function getWordPlaces(count) {
+  const places = [];
+  for (const section of getUsableSections()) {
+    const previous = places.at(-1)?.at(-1);
+    const isPair = [previous?.id, section.id].sort().join() === "animals,nouns";
+    if (isPair) places.at(-1).push(section);
+    else places.push([section]);
+  }
+  if (count === 1) return places.slice(-1);
+  const extra = places.length - count;
+  if (extra > 0) return [places.slice(0, extra + 1).flat(), ...places.slice(extra + 1)];
+  return [...Array(-extra).fill(places[0]), ...places];
+}
+
+//Picks one of the sections that share a place.
+function pickSection(place) {
+  const weight = ({ id }) => sectionWeights[id] ?? 50;
+  let left = getRandomNumber(place.reduce((total, section) => total + weight(section), 0));
+  return place.find((section) => (left -= weight(section)) < 0);
+}
+
+//Picks the words for a password, all different when there are enough of them.
 function pickPasswordWords(count) {
-  const lastWord = pickWord(words.animals, words.nouns);
-  if (count === 1) return [lastWord];
-  if (count === 2) return [pickWord(words.colors, words.adjectives), lastWord];
-  const adjectives = pickDifferent(either(words.adjectives, words.colors), count - 2);
-  const colors = either(words.colors, words.adjectives);
-  const unused = colors.filter((word) => !adjectives.includes(word));
-  return [...adjectives, pickRandom(unused.length > 0 ? unused : colors), lastWord];
+  const picked = [];
+  for (const place of getWordPlaces(count)) {
+    const list = words[pickSection(place).id];
+    const unused = list.filter((word) => !picked.includes(word));
+    picked.push(pickRandom(unused.length > 0 ? unused : list));
+  }
+  return picked;
 }
 
 function createTemporaryPassword() {
@@ -1054,13 +1084,10 @@ function loadOptions() {
   }
 }
 
-//Word lists. Only the lists the user has changed are saved.
-let currentList = "colors";
+//Word lists. Only the lists the user has changed are saved, plus the sections.
+let currentList = defaultSections[0].id;
 let wordsChanged = false;
-const listPairs = [
-  ["colors", "adjectives"],
-  ["animals", "nouns"],
-];
+const mostSections = 20;
 
 function isValidWord(word) {
   return typeof word === "string" && /^[A-Za-z]{2,15}$/.test(word);
@@ -1071,29 +1098,73 @@ function capitalize(word) {
   return word[0].toUpperCase() + word.slice(1).toLowerCase();
 }
 
+function cleanWords(list) {
+  return [...new Set(list.filter(isValidWord).map(capitalize))];
+}
+
+//Tidies up a section's name. Returns "" if there is nothing usable in it.
+function cleanSectionName(name) {
+  return typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 20).trim() : "";
+}
+
+function isBuiltIn(id) {
+  return Object.hasOwn(defaultWords, id);
+}
+
+function getSection(id) {
+  return sections.find((section) => section.id === id);
+}
+
+function findSectionNamed(name, fromSections = sections) {
+  return fromSections.find((section) => section.name.toLowerCase() === name.toLowerCase());
+}
+
 function isDefault(name) {
+  if (!isBuiltIn(name)) return false;
   const sorted = (list) => [...list].sort().join();
   return sorted(words[name]) === sorted(defaultWords[name]);
 }
 
-//A password needs a word from each pair of lists, so a pair can't be empty.
-function findEmptyPair(lists) {
-  return listPairs.find(([first, second]) => lists[first].length + lists[second].length === 0);
+function useDefaultSections() {
+  sections = defaultSections.map((section) => ({ ...section }));
+  words = {};
+  for (const name in defaultWords) words[name] = [...defaultWords[name]];
+  currentList = sections[0].id;
 }
 
 function loadWords() {
+  useDefaultSections();
   const savedWords = readSaved("words");
   for (const name in defaultWords) {
     const saved = savedWords[name];
-    words[name] =
-      Array.isArray(saved) && saved.every(isValidWord)
-        ? [...new Set(saved.map(capitalize))]
-        : [...defaultWords[name]];
+    if (Array.isArray(saved) && saved.every(isValidWord)) words[name] = cleanWords(saved);
   }
-  //Puts back the defaults if a saved pair of lists has no words at all.
-  for (const pair of listPairs) {
-    if (findEmptyPair(words) === pair) {
-      for (const name of pair) words[name] = [...defaultWords[name]];
+
+  //The user's own sections are saved with their words. Anything damaged is left out.
+  const savedSections = readSaved("sections");
+  const loaded = [];
+  for (const saved of Array.isArray(savedSections) ? savedSections : []) {
+    const id = saved?.id;
+    if (typeof id !== "string" || loaded.some((section) => section.id === id)) continue;
+    const on = saved.on !== false;
+    if (isBuiltIn(id)) {
+      loaded.push({ ...getSection(id), on });
+    } else if (/^own-[\w-]+$/.test(id) && loaded.length < mostSections) {
+      const name = cleanSectionName(saved.name);
+      if (name === "" || findSectionNamed(name, [...defaultSections, ...loaded])) continue;
+      loaded.push({ id, name, on });
+      words[id] = Array.isArray(saved.words) ? cleanWords(saved.words) : [];
+    }
+  }
+  const missing = sections.filter(({ id }) => !loaded.some((section) => section.id === id));
+  sections = [...loaded, ...missing];
+  currentList = sections[0].id;
+
+  //Passwords need words from somewhere, so the four sections come back if nothing is left.
+  if (getUsableSections().length === 0) {
+    for (const section of sections.filter(({ id }) => isBuiltIn(id))) {
+      section.on = true;
+      if (words[section.id].length === 0) words[section.id] = [...defaultWords[section.id]];
     }
   }
 }
@@ -1101,13 +1172,123 @@ function loadWords() {
 function saveWords() {
   wordsChanged = true;
   const changedWords = {};
-  for (const name in words) {
+  for (const name in defaultWords) {
     if (!isDefault(name)) changedWords[name] = words[name];
   }
   localStorage.setItem("words", JSON.stringify(changedWords));
+  const savedSections = sections.map(({ id, name, on }) =>
+    isBuiltIn(id) ? { id, on } : { id, name, on, words: words[id] },
+  );
+  localStorage.setItem("sections", JSON.stringify(savedSections));
+}
+
+//Says where each word comes from, with an example, such as "Adjectives or Colors, then Animals or Nouns".
+function showWordOrder() {
+  const count = Number(getChoice("wordCount"));
+  const parts = [];
+  getWordPlaces(count).forEach((place, i) => {
+    if (i > 0) parts.push(", then ");
+    place.forEach(({ name }, j) => {
+      if (j > 0) parts.push(j === place.length - 1 ? " or " : ", ");
+      const text = document.createElement("b");
+      text.textContent = name;
+      parts.push(text);
+    });
+  });
+  const example = document.createElement("span");
+  example.className = "example";
+  example.textContent = pickPasswordWords(count).join("");
+  wordOrder.replaceChildren(
+    count === 1 ? "With 1 word: " : `With ${count} words: `,
+    ...parts,
+    ". Such as ",
+    example,
+  );
+}
+
+function createIconButton(label, title, shape, onClick) {
+  const button = document.createElement("button");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  button.type = "button";
+  button.className = "smallButton iconOnly";
+  button.title = title;
+  button.setAttribute("aria-label", label);
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", shape);
+  svg.append(path);
+  button.append(svg);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function createSectionRow(section, position) {
+  const { id, name, on } = section;
+  const row = document.createElement("li");
+  const grip = document.createElement("span");
+  const pick = document.createElement("button");
+  const label = document.createElement("span");
+  const count = document.createElement("span");
+  const toggle = document.createElement("input");
+  row.dataset.list = id;
+  row.classList.toggle("current", id === currentList);
+  row.classList.toggle("sectionOff", !on);
+
+  grip.className = "grip";
+  grip.title = "Drag to move";
+  grip.setAttribute("aria-hidden", "true");
+  grip.addEventListener("pointerdown", (event) => startSectionDrag(event, row));
+
+  pick.type = "button";
+  pick.className = "sectionPick";
+  pick.setAttribute("aria-pressed", id === currentList);
+  label.className = "sectionLabel";
+  label.textContent = name;
+  count.className = "count";
+  count.textContent = words[id].length;
+  pick.classList.toggle("edited", isBuiltIn(id) && !isDefault(id));
+  pick.append(label, " ", count);
+  pick.addEventListener("click", () => openSection(id));
+
+  const up = createIconButton(`Move ${name} up`, "Move up", "m6 15 6-6 6 6", () => moveSection(id, position - 1, "up"));
+  const down = createIconButton(`Move ${name} down`, "Move down", "m6 9 6 6 6-6", () => moveSection(id, position + 1, "down"));
+  up.dataset.action = "up";
+  down.dataset.action = "down";
+  up.disabled = position === 0;
+  down.disabled = position === sections.length - 1;
+
+  toggle.type = "checkbox";
+  toggle.setAttribute("role", "switch");
+  toggle.dataset.action = "toggle";
+  toggle.checked = on;
+  toggle.title = on ? "On. Passwords use these words." : "Off. Passwords skip these words.";
+  toggle.setAttribute("aria-label", `Use ${name}`);
+  toggle.addEventListener("change", () => setSectionOn(id, toggle.checked));
+
+  row.append(grip, pick, up, down, toggle);
+  return row;
+}
+
+//Draws the sections again. A button or switch that had the focus gets it back.
+function showSections(focusId, focusAction) {
+  const focused = document.activeElement;
+  const id = focusId ?? focused?.closest?.("#sectionList li")?.dataset.list;
+  const action = focusAction ?? focused?.dataset?.action;
+  sectionList.replaceChildren(...sections.map(createSectionRow));
+  const row = id && sectionList.querySelector(`[data-list="${CSS.escape(id)}"]`);
+  if (row) {
+    const wanted = action && row.querySelector(`[data-action="${action}"]`);
+    //At the top or bottom one arrow is off, so the focus goes to the other one.
+    const other = { up: "down", down: "up" }[action];
+    const target = wanted?.disabled ? row.querySelector(`[data-action="${other}"]`) : wanted;
+    (target ?? row.querySelector(".sectionPick")).focus();
+  }
+  addSection.disabled = sections.length >= mostSections;
 }
 
 function showWordList() {
+  const { name } = getSection(currentList);
   const search = wordInput.value.trim().toLowerCase();
   const matches = [...words[currentList]]
     .sort()
@@ -1129,13 +1310,155 @@ function showWordList() {
     }),
   );
 
-  for (const tab of wordTabs) {
-    const name = tab.dataset.list;
-    tab.querySelector(".count").textContent = words[name].length;
-    tab.classList.toggle("edited", !isDefault(name));
-    tab.setAttribute("aria-pressed", name === currentList);
-  }
+  const builtIn = isBuiltIn(currentList);
+  wordsTitle.textContent = `Words in ${name}`;
+  renameSection.hidden = builtIn;
+  deleteSection.hidden = builtIn;
+  restoreWords.hidden = !builtIn;
   restoreWords.disabled = isDefault(currentList);
+}
+
+//Draws the whole editor again after something changed.
+function showEditor(focusId, focusAction) {
+  showSections(focusId, focusAction);
+  showWordList();
+  showWordOrder();
+}
+
+function showSectionMessage(message) {
+  sectionMessage.textContent = message;
+}
+
+function openSection(id) {
+  currentList = id;
+  closeConfirm(false);
+  closeSectionForm();
+  wordInput.value = "";
+  showWordMessage(words[id].length === 0 ? "No words here yet. Type one above and press Add." : "");
+  showSectionMessage("");
+  showEditor();
+}
+
+function moveSection(id, position, action) {
+  const section = getSection(id);
+  const others = sections.filter((each) => each !== section);
+  const target = Math.min(Math.max(position, 0), others.length);
+  sections = others.toSpliced(target, 0, section);
+  saveWords();
+  showSectionMessage("");
+  showEditor(id, action);
+  announce(`${section.name} is number ${target + 1} of ${sections.length}`);
+}
+
+function setSectionOn(id, on) {
+  const section = getSection(id);
+  const changed = sections.map((each) => (each === section ? { ...each, on } : each));
+  if (getUsableSections(changed).length === 0) {
+    showSectionMessage("Keep at least one section with words in it turned on.");
+  } else {
+    sections = changed;
+    saveWords();
+    const isEmpty = on && words[id].length === 0;
+    showSectionMessage(isEmpty ? `${section.name} is on. Add a word to it, so passwords can use it.` : "");
+  }
+  showEditor(id, "toggle");
+}
+
+//Moves a section by dragging its handle. The rows change places while the pointer moves.
+function startSectionDrag(event, row) {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  closeConfirm(false);
+  const id = row.dataset.list;
+  const before = sections.map((section) => section.id).join();
+  //The list holds the pointer, because a row that moves in the page would lose it.
+  sectionList.setPointerCapture(event.pointerId);
+  row.classList.add("dragging");
+
+  const move = ({ clientY }) => {
+    const rows = [...sectionList.children].filter((each) => each !== row);
+    const next = rows.find((each) => {
+      const box = each.getBoundingClientRect();
+      return clientY < box.top + box.height / 2;
+    });
+    if (next !== row.nextElementSibling) sectionList.insertBefore(row, next ?? null);
+  };
+  const stop = () => {
+    sectionList.removeEventListener("pointermove", move);
+    sectionList.removeEventListener("lostpointercapture", stop);
+    row.classList.remove("dragging");
+    const position = [...sectionList.children].indexOf(row);
+    if ([...sectionList.children].map((each) => each.dataset.list).join() !== before) moveSection(id, position);
+  };
+  sectionList.addEventListener("pointermove", move);
+  sectionList.addEventListener("lostpointercapture", stop);
+}
+
+//The small form for a section's name, used for adding and renaming.
+let renaming = null;
+
+function openSectionForm(id) {
+  closeConfirm(false);
+  renaming = id ?? null;
+  sectionNameLabel.textContent = id ? "New name" : "Name of the new section";
+  saveSection.textContent = id ? "Save" : "Add";
+  sectionName.value = id ? getSection(id).name : "";
+  showSectionMessage("");
+  addSection.hidden = true;
+  sectionForm.hidden = false;
+  sectionName.focus();
+  sectionName.select();
+}
+
+function closeSectionForm() {
+  sectionForm.hidden = true;
+  addSection.hidden = false;
+  renaming = null;
+}
+
+function cancelSectionForm() {
+  const button = renaming ? renameSection : addSection;
+  closeSectionForm();
+  showSectionMessage("");
+  button.focus();
+}
+
+function saveSectionForm() {
+  const name = cleanSectionName(sectionName.value);
+  const same = findSectionNamed(name);
+  if (name === "") return showSectionMessage("Type a name for the section.");
+  if (same && same.id !== renaming) return showSectionMessage(`There's already a section called ${same.name}.`);
+  if (renaming) {
+    const id = renaming;
+    sections = sections.map((section) => (section.id === id ? { ...section, name } : section));
+    closeSectionForm();
+    saveWords();
+    showEditor();
+    renameSection.focus();
+    return;
+  }
+  const id = `own-${crypto.randomUUID()}`;
+  sections = [...sections, { id, name, on: true }];
+  words[id] = [];
+  saveWords();
+  openSection(id);
+  wordInput.focus();
+}
+
+function deleteCurrentSection() {
+  const { id, name } = getSection(currentList);
+  const position = sections.findIndex((section) => section.id === id);
+  const left = sections.filter((section) => section.id !== id);
+  if (getUsableSections(left).length === 0) {
+    showWordMessage("Turn on another section with words in it first.");
+    return;
+  }
+  sections = left;
+  delete words[id];
+  saveWords();
+  openSection(sections[Math.min(position, sections.length - 1)].id);
+  showSectionMessage(`Deleted ${name}.`);
+  wordInput.focus();
 }
 
 function showWordMessage(message) {
@@ -1157,14 +1480,13 @@ function addNewWord() {
   saveWords();
   wordInput.value = "";
   showWordMessage(`Added ${word}.`);
-  showWordList();
+  showEditor();
 }
 
 function removeWord(word) {
   const remaining = { ...words, [currentList]: words[currentList].filter((w) => w !== word) };
-  const emptyPair = findEmptyPair(remaining);
-  if (emptyPair) {
-    showWordMessage(`Keep at least one word in ${emptyPair[0]} or ${emptyPair[1]}.`);
+  if (getUsableSections(sections, remaining).length === 0) {
+    showWordMessage("Keep at least one word, so there's something to make passwords with.");
     return;
   }
   const buttons = [...wordList.querySelectorAll("button")];
@@ -1172,7 +1494,7 @@ function removeWord(word) {
   words = remaining;
   saveWords();
   showWordMessage(`Removed ${word}.`);
-  showWordList();
+  showEditor();
   if (position >= 0) {
     const left = wordList.querySelectorAll("button");
     (left[Math.min(position, left.length - 1)] ?? wordInput).focus();
@@ -1208,7 +1530,7 @@ function askFirst(button, question, warning, onYes) {
   no.addEventListener("click", () => closeConfirm(true));
   buttons.append(yes, no);
   box.append(createWarningIcon(), text, buttons);
-  (button.closest(".row, .editorTools") ?? button).after(box);
+  (button.closest(".row, .wordsHeader") ?? button).after(box);
   openConfirm = { box, button };
   no.focus();
 }
@@ -1236,12 +1558,12 @@ function restoreCurrentList() {
   words[currentList] = [...defaultWords[currentList]];
   saveWords();
   showWordMessage(`Restored the default ${currentList}.`);
-  showWordList();
+  showEditor();
   wordInput.focus();
 }
 
 function restoreAllWordLists() {
-  for (const name in defaultWords) words[name] = [...defaultWords[name]];
+  useDefaultSections();
   saveWords();
   showResetMessage("The word lists are back to the original words.");
 }
@@ -1291,7 +1613,15 @@ function showExportFolder() {
 }
 
 function getWordsFile() {
-  return JSON.stringify({ app: "RhinoPass", type: "word lists", version: 1, words }, null, 2);
+  const file = {
+    app: "RhinoPass",
+    type: "word lists",
+    version: 2,
+    //RhinoPass 1.0 only reads the four lists in here.
+    words: Object.fromEntries(Object.keys(defaultWords).map((name) => [name, words[name]])),
+    sections: sections.map(({ id, name, on }) => (isBuiltIn(id) ? { id, on } : { name, on, words: words[id] })),
+  };
+  return JSON.stringify(file, null, 2);
 }
 
 //Adds or replaces word lists from a file's text. Returns a message saying what happened.
@@ -1307,32 +1637,72 @@ function importWordsFile(text, mode) {
     return "That file isn't a RhinoPass word list.";
   }
 
+  const replace = mode === "replace";
   const newWords = { ...words };
+  let newSections = sections.map((section) => ({ ...section }));
   let skipped = 0;
   let found = false;
-  for (const name in defaultWords) {
-    if (!Array.isArray(fileWords[name])) continue;
+  const readList = (list, current) => {
     found = true;
-    const valid = fileWords[name].filter(isValidWord).map(capitalize);
-    skipped += fileWords[name].length - valid.length;
-    newWords[name] = [
-      ...new Set(mode === "replace" ? valid : [...words[name], ...valid]),
-    ];
-  }
-  if (!found) return "That file doesn't have any word lists in it.";
-  const emptyPair = findEmptyPair(newWords);
-  if (emptyPair) {
-    return `Nothing was imported, because ${emptyPair[0]} and ${emptyPair[1]} would both be empty.`;
+    const valid = list.filter(isValidWord);
+    skipped += list.length - valid.length;
+    return cleanWords(replace ? valid : [...current, ...valid]);
+  };
+  for (const name in defaultWords) {
+    if (Array.isArray(fileWords[name])) newWords[name] = readList(fileWords[name], words[name]);
   }
 
-  const before = Object.values(words).flat().length;
-  words = newWords;
+  //Files from version 1.1 on also have the sections: their order, which are on, and the user's own.
+  //Adding keeps the order here and puts new sections last. Replacing copies the file's.
+  if (Array.isArray(file.sections)) {
+    const fromFile = [];
+    for (const item of file.sections) {
+      const on = item?.on !== false;
+      if (typeof item?.id === "string" && isBuiltIn(item.id)) {
+        if (!fromFile.some(({ id }) => id === item.id)) fromFile.push({ ...getSection(item.id), on });
+        continue;
+      }
+      const name = cleanSectionName(item?.name);
+      if (name === "" || !Array.isArray(item.words)) continue;
+      if (findSectionNamed(name, [...defaultSections, ...fromFile])) continue;
+      const known = findSectionNamed(name);
+      const id = known?.id ?? `own-${crypto.randomUUID()}`;
+      if (!known && !replace && newSections.length >= mostSections) continue;
+      if (replace && fromFile.length >= mostSections) continue;
+      newWords[id] = readList(item.words, words[id] ?? []);
+      fromFile.push({ id, name, on });
+      if (!known) newSections.push({ id, name, on });
+    }
+    if (replace) {
+      const missing = newSections.filter(
+        ({ id }) => isBuiltIn(id) && !fromFile.some((section) => section.id === id),
+      );
+      newSections = [...fromFile, ...missing];
+    }
+  }
+  if (!found) return "That file doesn't have any word lists in it.";
+  if (getUsableSections(newSections, newWords).length === 0) {
+    return "Nothing was imported, because there would be no words left to make passwords with.";
+  }
+
+  const countWords = () => sections.reduce((total, { id }) => total + words[id].length, 0);
+  const before = countWords();
+  const sectionsBefore = sections.length;
+  sections = newSections;
+  words = Object.fromEntries(sections.map(({ id }) => [id, newWords[id]]));
+  if (!getSection(currentList)) currentList = sections[0].id;
   saveWords();
-  const after = Object.values(words).flat().length;
+  const after = countWords();
+  const addedSections = sections.length - sectionsBefore;
   const skippedNote = skipped > 0 ? ` Skipped ${skipped} that weren't 2 to 15 letters.` : "";
-  if (mode === "replace") return `Replaced your word lists. They now have ${after} words.${skippedNote}`;
-  if (after === before) return `Your lists already had every word in that file.${skippedNote}`;
-  return `Added ${after - before} new words.${skippedNote}`;
+  if (replace) return `Replaced your word lists. They now have ${after} words.${skippedNote}`;
+  const sectionNote =
+    addedSections > 0 ? ` and ${addedSections} new ${addedSections === 1 ? "section" : "sections"}` : "";
+  if (after === before && addedSections === 0) {
+    return `Your lists already had every word in that file.${skippedNote}`;
+  }
+  const added = after - before;
+  return `Added ${added} new ${added === 1 ? "word" : "words"}${sectionNote}.${skippedNote}`;
 }
 
 async function exportWordLists() {
@@ -1386,8 +1756,10 @@ function showScreen(screen) {
 
 function openWordEditor() {
   showScreen(wordEditor);
+  closeSectionForm();
   showWordMessage("");
-  showWordList();
+  showSectionMessage("");
+  showEditor();
   wordInput.focus();
 }
 
@@ -1556,14 +1928,21 @@ wordInput.addEventListener("input", () => {
 wordInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") addNewWord();
 });
-for (const tab of wordTabs) {
-  tab.addEventListener("click", () => {
-    currentList = tab.dataset.list;
-    closeConfirm(false);
-    showWordMessage("");
-    showWordList();
-  });
-}
+addSection.addEventListener("click", () => openSectionForm());
+cancelSection.addEventListener("click", cancelSectionForm);
+sectionForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveSectionForm();
+});
+renameSection.addEventListener("click", () => openSectionForm(currentList));
+deleteSection.addEventListener("click", () =>
+  askFirst(
+    deleteSection,
+    `Delete ${getSection(currentList).name}?`,
+    "The section and its words will be lost. To stop using it for a while, turn it off instead.",
+    deleteCurrentSection,
+  ),
+);
 
 openSettings.addEventListener("click", toggleSettings);
 closeSettings.addEventListener("click", goBack);
@@ -1590,7 +1969,7 @@ restoreAllWords.addEventListener("click", () =>
   askFirst(
     restoreAllWords,
     "Restore the default word lists?",
-    "All four lists go back to the original words. Words you added or removed will be lost.",
+    "The four original sections go back to how they were. Words and sections you added will be lost.",
     restoreAllWordLists,
   ),
 );
@@ -1612,6 +1991,10 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape" && openConfirm) {
     closeConfirm(true);
+    return;
+  }
+  if (event.key === "Escape" && !wordEditor.hidden && !sectionForm.hidden) {
+    cancelSectionForm();
     return;
   }
   if (event.key === "Escape" && generators.hidden) {

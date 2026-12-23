@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 (December 22, 2026)
+
+### Word lists
+
+- **Make your own sections** in Edit Word List, such as "Other", and fill them with your own words.
+- **Put the sections in any order** by dragging them or with the arrows. Words in a password follow that order.
+- **Turn a section on or off** at any time without losing its words.
+- A line at the top shows what your passwords are made of, with an example.
+- Exported files include your sections, their order and which are on. RhinoPass 1.0 can still read the four original
+  lists in them.
+
+Passwords stay the same as before until you change something here.
+
 ## 1.0.0 (December 22, 2026)
 
 First full release. RhinoPass is now a Windows desktop app.

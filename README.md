@@ -22,7 +22,7 @@ Most password generators are built for people making a password for themselves. 
 - <picture><source media="(prefers-color-scheme: light)" srcset="media/why/made-for-phone-calls-light.png"><img src="media/why/made-for-phone-calls.png" height="24" align="absmiddle" alt="Made for phone calls"></picture>: Temporary passwords use short, everyday words, so there's no spelling out `x7#Qz` one character at a time. When you do need to, **Phonetic spelling assistance** spells it out for you: "Capital Bravo - Seven - Hash".
 - <picture><source media="(prefers-color-scheme: light)" srcset="media/why/private-by-design-light.png"><img src="media/why/private-by-design.png" height="24" align="absmiddle" alt="Private by design"></picture>: Passwords are made on your own computer, by a generator that's **blocked from connecting to anything**, and they're never saved. A website can change, add trackers or get hacked between visits.
 - <picture><source media="(prefers-color-scheme: light)" srcset="media/why/clipboard-safe-light.png"><img src="media/why/clipboard-safe.png" height="24" align="absmiddle" alt="Clipboard-safe"></picture>: Copied passwords stay out of **Win+V** and the cloud clipboard, which a web page can't do. RhinoPass can also clear the clipboard for you after a set time.
-- <picture><source media="(prefers-color-scheme: light)" srcset="media/why/fully-customizable-light.png"><img src="media/why/fully-customizable.png" height="24" align="absmiddle" alt="Fully customizable"></picture>: Every word it can use is yours to change. Add or remove words in any of the four lists, share them with your team as a file, and restore the defaults whenever you want.
+- <picture><source media="(prefers-color-scheme: light)" srcset="media/why/fully-customizable-light.png"><img src="media/why/fully-customizable.png" height="24" align="absmiddle" alt="Fully customizable"></picture>: Every word it can use is yours to change. Add or remove words, **make your own sections**, put them in the order you like and switch any of them on or off. Share it all with your team as a file, and restore the defaults whenever you want.
 - <picture><source media="(prefers-color-scheme: light)" srcset="media/why/fits-picky-rules-light.png"><img src="media/why/fits-picky-rules.png" height="24" align="absmiddle" alt="Fits picky rules"></picture>: Choose exactly which symbols to use, skip look-alike characters such as I, l and 1, or make the password start with a letter. If a rule still isn't met, click into the password and type the fix.
 - <picture><source media="(prefers-color-scheme: light)" srcset="media/why/works-offline-light.png"><img src="media/why/works-offline.png" height="24" align="absmiddle" alt="Works offline"></picture>: A generator website needs a connection just to load. RhinoPass needs **no internet at all**, which is handy when the network is the thing you're fixing.
 - <picture><source media="(prefers-color-scheme: light)" srcset="media/why/blazingly-fast-light.png"><img src="media/why/blazingly-fast.png" height="24" align="absmiddle" alt="Blazingly fast"></picture>: RhinoPass opens from the Start menu in a fraction of a second, with a password of each kind ready to copy. Its core is written in [Rust](https://www.rust-lang.org), a **low-level language** that turns into machine code, like C.
@@ -60,6 +60,14 @@ If you need somewhere to keep passwords, use a password manager. RhinoPass works
 <p align="center">Add the words you like and remove the ones you don't.</p>
 <p align="center">
   <img src="media/word-list.gif" width="774" alt="Adding the word Meerkat to the animals and removing Goose">
+</p>
+
+<br>
+
+<h3 align="center">Your own sections</h3>
+<p align="center">Make a section, fill it with your words, and drag it to where you want it. Switch off the ones you don't need.</p>
+<p align="center">
+  <img src="media/sections.gif" width="774" alt="Making a section called Other, turning off the other sections except Colors, and dragging Other above Colors">
 </p>
 
 <br>
