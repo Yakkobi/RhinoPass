@@ -85,6 +85,8 @@ pub fn open(app: &App) -> tauri::Result<()> {
     };
     let min_width = config.min_width.unwrap_or(0.0);
     let min_height = config.min_height.unwrap_or(0.0);
+    // The browser arguments in tauri.conf.json stop WebView2 from contacting Microsoft for its
+    // own settings, and from looking up any address at all.
     let mut window = WebviewWindowBuilder::from_config(app, &config)?;
 
     // The saved place, if the screen its title bar was on is still connected.

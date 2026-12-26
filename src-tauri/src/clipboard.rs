@@ -15,6 +15,8 @@ mod windows {
     }
 
     pub fn copy(text: &str, keep_private: bool, clear_after: u64) -> Result<(), String> {
+        // Held until the end, so a timer that runs out in the middle waits for its turn.
+        let mut waiting = WAITING_TO_CLEAR.lock().unwrap();
         {
             let _open = Clipboard::new_attempts(10).map_err(|e| e.to_string())?;
             raw::set_string(text).map_err(|e| e.to_string())?;
@@ -28,14 +30,13 @@ mod windows {
         }
 
         let copied = change_number();
-        *WAITING_TO_CLEAR.lock().unwrap() = (clear_after > 0).then_some(copied);
+        *waiting = (clear_after > 0).then_some(copied);
         if clear_after > 0 {
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_secs(clear_after));
-                let mut waiting = WAITING_TO_CLEAR.lock().unwrap();
-                if *waiting == Some(copied) {
-                    clear_if_unchanged(copied);
-                    *waiting = None;
+                // Tries again if another program is using the clipboard right now.
+                while !clear_if_waiting(copied) {
+                    std::thread::sleep(Duration::from_millis(250));
                 }
             });
         }
@@ -56,17 +57,32 @@ mod windows {
         Ok(())
     }
 
-    fn clear_if_unchanged(copied: u32) {
-        if change_number() == copied {
-            if let Ok(_open) = Clipboard::new_attempts(10) {
-                let _ = raw::empty();
+    // Clears a copied password when its time is up, unless a newer one took its place.
+    // Returns false if it has to be tried again.
+    fn clear_if_waiting(copied: u32) -> bool {
+        let mut waiting = WAITING_TO_CLEAR.lock().unwrap();
+        if *waiting == Some(copied) {
+            if !clear_if_unchanged(copied) {
+                return false;
             }
+            *waiting = None;
         }
+        true
+    }
+
+    // Opens the clipboard before checking it, so nothing else can be copied in between.
+    // Returns false if another program is using the clipboard.
+    fn clear_if_unchanged(copied: u32) -> bool {
+        let Ok(_open) = Clipboard::new_attempts(10) else {
+            return change_number() != copied;
+        };
+        change_number() != copied || raw::empty().is_ok()
     }
 
     pub fn clear_now() {
         if let Some(copied) = WAITING_TO_CLEAR.lock().unwrap().take() {
-            clear_if_unchanged(copied);
+            // RhinoPass is closing, so it can only try for a moment.
+            let _ = (0..10).any(|_| clear_if_unchanged(copied));
         }
     }
 }

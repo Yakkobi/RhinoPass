@@ -3,21 +3,21 @@ const colors = [
   "Red", "Tan",
   "Blue", "Pink", "Gold", "Teal", "Navy", "Cyan", "Rose",
   "Rust", "Plum", "Jade", "Ruby", "Aqua",
-  "Green", "Black", "White", "Brown", "Coral", "Amber",
+  "Green", "Coral", "Amber",
   "Olive", "Peach",
   "Purple", "Orange", "Maroon", "Violet", "Indigo", "Silver", "Bronze",
-  "Copper", "Cherry", "Golden", "Yellow",
+  "Copper", "Cherry", "Golden",
   "Crimson", "Scarlet", "Emerald", "Magenta",
   "Mustard",
 ];
 
 // prettier-ignore
 const adjectives = [
-  "Big", "Sly", "Shy", "Wet", "Dry", "Hot", "Icy",
+  "Big", "Sly", "Shy", "Dry", "Icy",
   "Bold", "Calm", "Cool", "Dark", "Fast", "Kind", "Loud", "Mild", "Neat",
   "Pure", "Rare", "Slow", "Soft", "Tall", "Warm", "Wild", "Wise", "Fair",
   "Keen", "Lean", "Sure", "Tidy", "Vast",
-  "Brave", "Fresh", "Happy", "Heavy", "Light", "Quiet", "Quick", "Sharp",
+  "Brave", "Fresh", "Happy", "Light", "Quiet", "Quick", "Sharp",
   "Sweet", "Tough", "Young", "Eager", "Loyal", "Proud", "Solid", "Sunny",
   "Zesty", "Alert", "Rapid", "Noble", "Brisk",
   "Vivid",
@@ -25,40 +25,40 @@ const adjectives = [
   "Breezy", "Chilly", "Simple", "Honest", "Humble", "Active", "Frozen",
   "Modern",
   "Radiant", "Curious", "Elegant", "Playful", "Genuine", "Serious",
-  "Distant", "Amazing", "Careful", "Massive", "Restful",
+  "Distant", "Amazing", "Careful", "Restful",
   "Fearless", "Peaceful", "Cheerful", "Powerful", "Faithful", "Youthful",
   "Talented", "Adorable"
 ];
 
 // prettier-ignore
 const animals = [
-  "Cat", "Dog", "Fox", "Owl", "Bee", "Cow", "Pig", "Rat", "Bat",
+  "Cat", "Dog", "Fox", "Owl", "Bee", "Bat",
  "Hen", "Ram",
   "Lion", "Wolf", "Bear", "Deer", "Duck", "Frog", "Goat", "Crab", "Fish",
   "Bird", "Hawk", "Mule", "Seal", "Swan", "Lamb", "Mole", "Toad",
   "Puma", "Boar",
-  "Tiger", "Zebra", "Horse", "Sheep", "Panda", "Snake", "Whale", "Shark",
+  "Tiger", "Zebra", "Horse", "Sheep", "Panda", "Snake", "Shark",
   "Eagle", "Otter", "Mouse", "Camel", "Moose", "Skunk", "Raven", "Robin",
   "Rhino", "Gecko", "Crane", "Stork", "Goose",
-  "Monkey", "Rabbit", "Turtle", "Beaver", "Donkey", "Falcon",
+  "Rabbit", "Turtle", "Falcon",
  "Badger", "Gopher",
-  "Bobcat", "Parrot", "Puffin", "Walrus", "Iguana",
+  "Bobcat", "Parrot", "Puffin", "Walrus",
   "Ferret", "Toucan", "Osprey", "Magpie", "Condor", "Jackal",
  "Buffalo", "Dolphin", "Penguin",
   "Mustang", "Panther", "Pelican",
   "Sparrow", "Wildcat", "Bulldog", "Catfish",
    "Kangaroo", "Chipmunk", "Flamingo",
-  "Hedgehog",   "Reindeer", 
+  "Hedgehog",   "Reindeer",
   "Honeybee"
 ];
 
 // prettier-ignore
 const nouns = [
-  "Sky", "Sea", "Ice", "Ash", "Fog", "Cup", "Box", "Key",
+  "Sky", "Sea", "Ice", "Fog", "Cup", "Box", "Key",
   "Star", "Moon", "Rock", "Tree", "Leaf", "Lake", "Wave", "Wind",
-  "Rain", "Snow", "Fire", "Cave", "Hill", "Rope", "Lamp", "Ring",
+  "Rain", "Snow", "Fire", "Cave", "Hill", "Lamp", "Ring",
   "Book", "Door", "Gate", "Bell", "Coin", "Gem", "Song",
-  "Cloud", "River", "Ocean", "Beach", "Stone", "Storm", "Flame",
+  "Cloud", "River", "Ocean", "Stone", "Storm", "Flame",
   "Grass", "Field", "Forest", "Bridge", "Tower", "Castle", "Island",
   "Anchor", "Candle", "Feather",  "Garden", "Meadow",
   "Valley", "Mirror", "Ribbon",
@@ -67,7 +67,7 @@ const nouns = [
   "Crystal", "Sunset", "Sunrise", "Shadow", "Ember", "Breeze",
   "Pebble", "Marble", "Timber", "Willow",  "Maple",
    "Comet", "Galaxy", "Nebula", "Voyage",
-   "Lagoon",  "Volcano",  
+   "Lagoon",  "Volcano",
    "Summit", "Ridge"
 ];
 
@@ -262,6 +262,17 @@ function pickPasswordWords(count) {
   return picked;
 }
 
+//Picks the numbers at the end, and picks again if they contain one that can be offensive.
+//Only for new passwords: anything can still be typed in the password box.
+function pickNumbers(count) {
+  let numbers;
+  do {
+    numbers = "";
+    for (let i = 0; i < count; i++) numbers += getRandomNumber(10);
+  } while (/69|88|420|666/.test(numbers));
+  return numbers;
+}
+
 function createTemporaryPassword() {
   const passwordWords = pickPasswordWords(Number(getChoice("wordCount")));
 
@@ -277,9 +288,7 @@ function createTemporaryPassword() {
   if (includeYear.checked) {
     password += new Date().getFullYear();
   } else {
-    for (let i = 0; i < Number(numbersSlider.value); i++) {
-      password += getRandomNumber(10);
-    }
+    password += pickNumbers(Number(numbersSlider.value));
   }
 
   const endSymbol = getChoice("endSymbol");
@@ -1071,7 +1080,7 @@ function loadOptions() {
   if (typeof savedOptions.exportFolder === "string") {
     exportFolder = savedOptions.exportFolder;
   }
-  if (zoomLevels.includes(savedOptions.zoom)) setZoom(savedOptions.zoom);
+  setZoom(zoomLevels.includes(savedOptions.zoom) ? savedOptions.zoom : 100);
 
   //Falls back to the default if a saved value no longer fits.
   for (const select of document.querySelectorAll("select")) {
@@ -1242,6 +1251,7 @@ function createSectionRow(section, position) {
 
   pick.type = "button";
   pick.className = "sectionPick";
+  pick.title = name;
   pick.setAttribute("aria-pressed", id === currentList);
   label.className = "sectionLabel";
   label.textContent = name;
@@ -1974,8 +1984,25 @@ restoreAllWords.addEventListener("click", () =>
   ),
 );
 
-//Keyboard shortcuts. Also blocks the browser's own shortcuts, such as Print, that don't belong in the app.
+//Which key was pressed, such as "KeyZ". Letters and the comma go by what's printed on the key,
+//because they aren't in the same place on every keyboard. Other alphabets go by the place.
+function getKey(event) {
+  if (event.key === ",") return "Comma";
+  return /^[a-z]$/i.test(event.key) ? `Key${event.key.toUpperCase()}` : event.code;
+}
+
+//The browser's own shortcuts, such as Print and Find. They don't belong in the app, and
+//Refresh would replace the passwords on screen for good.
+const browserKeys = ["F3", "F5", "F7"];
+const browserCtrlKeys = ["KeyF", "KeyG", "KeyJ", "KeyO", "KeyP", "KeyR", "KeyS", "KeyU"];
+
+//Keyboard shortcuts.
 document.addEventListener("keydown", (event) => {
+  const key = getKey(event);
+  if (browserKeys.includes(event.key) || (event.ctrlKey && !event.altKey && browserCtrlKeys.includes(key))) {
+    event.preventDefault();
+    return;
+  }
   const field = getPasswordField(event.target);
   if (field && !event.isComposing) {
     if (event.key === "Enter" || event.key === "Escape") {
@@ -1983,9 +2010,9 @@ document.addEventListener("keydown", (event) => {
       field.blur();
       return;
     }
-    if (event.ctrlKey && !event.altKey && (event.code === "KeyZ" || event.code === "KeyY")) {
+    if (event.ctrlKey && !event.altKey && (key === "KeyZ" || key === "KeyY")) {
       event.preventDefault();
-      undoInField(field, event.code === "KeyZ" && !event.shiftKey);
+      undoInField(field, key === "KeyZ" && !event.shiftKey);
       return;
     }
   }
@@ -2004,7 +2031,7 @@ document.addEventListener("keydown", (event) => {
   if (!event.ctrlKey || event.altKey || event.metaKey) return;
 
   //Ctrl+Z outside a password box brings back what New replaced. In a text box it undoes typing as usual.
-  if (event.code === "KeyZ" && !event.shiftKey) {
+  if (key === "KeyZ" && !event.shiftKey) {
     const typingField = 'textarea, input:not([type="checkbox"], [type="radio"], [type="range"])';
     if (!generators.hidden && !event.target.matches?.(typingField)) {
       event.preventDefault();
@@ -2034,11 +2061,9 @@ document.addEventListener("keydown", (event) => {
     KeyE: openWordEditor,
     Comma: toggleSettings,
   };
-  if (event.code in shortcuts) {
+  if (key in shortcuts) {
     event.preventDefault();
-    shortcuts[event.code]();
-  } else if (["KeyF", "KeyG", "KeyJ", "KeyO", "KeyP", "KeyS", "KeyU"].includes(event.code)) {
-    event.preventDefault();
+    shortcuts[key]();
   }
 });
 

@@ -83,8 +83,9 @@ main,
 
 .cardHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .icon {
@@ -112,7 +113,7 @@ main,
 }
 
 h2 {
-  flex: 1;
+  flex: 1 1 100px;
   margin: 0;
   font:
     700 20px/1.2 "Segoe UI Variable Display",
@@ -295,7 +296,6 @@ h2 {
 
 /* Large view */
 #largeView .cardHeader {
-  flex-wrap: wrap;
   align-items: center;
 }
 
@@ -466,6 +466,7 @@ button:disabled {
 }
 
 .switchRow {
+  flex-wrap: nowrap;
   cursor: pointer;
 }
 
@@ -521,7 +522,7 @@ input[type="checkbox"]:checked::before {
 /* Rows of buttons where one is picked, such as Off / One / All */
 .segmented {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   border-radius: 9px;
@@ -634,7 +635,7 @@ summary:hover {
 }
 
 #wordEditor .cardHeader > div {
-  flex: 1;
+  flex: 1 1 120px;
 }
 
 /* What the passwords are made of, with an example */
@@ -651,10 +652,20 @@ summary:hover {
   font-weight: 600;
 }
 
+/* The words get the room that's left, or go under the sections when that's too little. */
 .editorColumns {
-  display: grid;
-  grid-template-columns: 330px minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px 24px;
+}
+
+.editorColumns > div {
+  flex: 1 1 330px;
+  min-width: 0;
+}
+
+.editorColumns > div:last-child {
+  flex: 999 1 340px;
 }
 
 .editorColumns h3 {
@@ -663,6 +674,7 @@ summary:hover {
 
 .sectionList {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0 0 8px;
   padding: 0;
@@ -703,14 +715,20 @@ summary:hover {
 }
 
 .sectionPick {
+  display: flex;
   flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   min-height: 34px;
   padding: 0 4px;
-  overflow: hidden;
   border: 0;
   background-color: transparent;
-  text-align: left;
+}
+
+/* A long name is cut short, and its number of words stays in view */
+.sectionLabel {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -746,20 +764,17 @@ summary:hover {
 }
 
 .count {
-  margin-left: 4px;
   opacity: 0.6;
 }
 
 /* A dot on lists that differ from the default words */
 .sectionPick.edited::after {
   content: "";
-  display: inline-block;
+  flex: none;
   width: 7px;
   height: 7px;
-  margin-left: 8px;
   border-radius: 50%;
   background-color: var(--pink);
-  vertical-align: middle;
 }
 
 #addSection {
@@ -944,7 +959,7 @@ kbd {
 /* "Are you sure?" boxes */
 .confirmBox {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 10px 10px;
   margin: 8px 0;
@@ -971,6 +986,7 @@ kbd {
 
 .confirmButtons {
   display: flex;
+  flex-wrap: wrap;
   grid-column: 2;
   gap: 8px;
 }
@@ -1040,12 +1056,6 @@ footer {
 }
 
 /* Narrow windows: less padding and a smaller title */
-@media (max-width: 760px) {
-  .editorColumns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 520px) {
   body {
     padding: 12px;

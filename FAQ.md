@@ -13,9 +13,9 @@ engine the app runs on (`crypto.getRandomValues`). It never uses a predictable s
 
 ## How strong is a temporary password?
 
-Not very, on purpose. With the default settings there are about 2 million possible temporary passwords, so they're
+Not very, on purpose. With the default settings there are about 1.8 million possible temporary passwords, so they're
 meant for one sign-in followed by a password change. Each extra word makes it much stronger: three words and two
-numbers give about 55 million. For an account that stays, use a secure password: 12 characters with every type on
+numbers give about 43 million. For an account that stays, use a secure password: 12 characters with every type on
 is already strong.
 
 ## Windows says "Windows protected your PC". Is that safe?
